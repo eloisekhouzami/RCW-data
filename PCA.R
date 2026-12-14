@@ -133,8 +133,13 @@ pca_plot <- ggplot(
   ) +
   scale_color_manual(values = site_colors) +
   scale_fill_manual(values = site_colors) +
+  scale_x_continuous(n.breaks = 10) +
+  scale_y_continuous(n.breaks = 10)+
   theme_minimal() +
-  labs(
+  theme(
+    panel.border = element_rect(fill = NA, linewidth = 0.8))+
+  
+labs(
     x = paste0("PC1 (", pc1_percent, "%)"),
     y = paste0("PC2 (", pc2_percent, "%)"),
     color = "Site",
@@ -144,14 +149,13 @@ pca_plot <- ggplot(
 
 print(pca_plot)
 
-
 #Scree plot
 top_pcs <- variance_table[1:15, ]
-top_pcs$PC <- factor(top_pcs$PC, levels = top_pcs$PC)
 
 ggplot(top_pcs, aes(x = PC, y = Percent_Variance, group = 1)) +
   geom_line(color = "steelblue", linewidth = 1) +
   geom_point(color = "steelblue", size = 2.5) +
+  
   scale_y_continuous(labels = function(x) paste0(round(x, 1), "%")) +
   labs(
     title = "Percent Variance Explained",
@@ -159,7 +163,44 @@ ggplot(top_pcs, aes(x = PC, y = Percent_Variance, group = 1)) +
     y = "Variance Explained"
   ) +
   theme_minimal() +
+  theme(aspect.ratio = 0.5)+
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_rect(fill = NA, linewidth = 0.8))+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+#Scree plot with cumulative
+top_pcs <- variance_table[1:15, ]
+top_pcs$PC <- factor(top_pcs$PC, levels = top_pcs$PC)
+
+top_pcs$Cumulative_Variance <- cumsum(top_pcs$Percent_Variance)
+
+ggplot(top_pcs, aes(x = PC, group = 1)) +
+  geom_line(aes(y = Cumulative_Variance, color = "Cumulative"), linewidth = 1, linetype = "dashed") +
+  geom_point(aes(y = Cumulative_Variance, color = "Cumulative"), shape = 21, fill = "white", size = 2.5, stroke = 1)+ 
+  
+geom_line(aes(y = Percent_Variance, color = "Individual"), linewidth = 1) +
+  geom_point(aes(y = Percent_Variance, color = "Individual"), size = 2.5)+ 
+
+  scale_color_manual(
+    name = NULL,
+    values = c("Cumulative" = "steelblue", "Individual" = "steelblue")
+  ) +
+  
+  scale_y_continuous(labels = function(x) paste0(round(x, 1), "%")) +
+  labs(
+    title = "Percent Variance Explained",
+    x = "Principal Component",
+    y = "Variance Explained"
+  ) +
+  theme_minimal() +
+  theme(aspect.ratio = 0.5)+
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_rect(fill = NA, linewidth = 0.8))+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  
 
 # Create Excel tables
 
