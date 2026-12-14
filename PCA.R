@@ -5,6 +5,7 @@ library(dplyr)
 library(ggplot2)
 library(googlesheets4)
 library(openxlsx)
+library(ggforce)
 
 # Read VCF
 
@@ -101,24 +102,37 @@ site_colors <- c(  TallTimbers = "dodgerblue3",
                    LivingstonPlace        = "firebrick3",
                    Arcadia   = "goldenrod2",
                    Greenwood = "seagreen4",
-                   Avalon = "grey",
-                   RiverCreek = "grey",
-                   PebbleHill = "grey",
-                   Osceola = "grey")
+                   Avalon = "darkgrey",
+                   RiverCreek = "darkgrey",
+                   PebbleHill = "darkgrey",
+                   Osceola = "darkgrey")
 
 pca_plot <- ggplot(
   pca_plot_data,
   aes(
     x = PC1,
     y = PC2,
-    color = Site
+    color = Site,
+    fill = Site
   )
 ) +
+  stat_ellipse(
+    data = subset(
+      pca_plot_data,
+      Site != "Osceola" & PC1 <= 30
+    ),
+    aes(x = PC1, y = PC2, fill = Site, group = Site),
+    geom = "polygon", 
+    alpha = 0.1, 
+    level = 0.85, 
+    color = NA,         
+  ) +
   geom_point(
     size = 3,
-    alpha = 0.8
+    alpha = 0.7
   ) +
   scale_color_manual(values = site_colors) +
+  scale_fill_manual(values = site_colors) +
   theme_minimal() +
   labs(
     x = paste0("PC1 (", pc1_percent, "%)"),
@@ -129,6 +143,23 @@ pca_plot <- ggplot(
   )
 
 print(pca_plot)
+
+
+#Scree plot
+top_pcs <- variance_table[1:15, ]
+top_pcs$PC <- factor(top_pcs$PC, levels = top_pcs$PC)
+
+ggplot(top_pcs, aes(x = PC, y = Percent_Variance, group = 1)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 2.5) +
+  scale_y_continuous(labels = function(x) paste0(round(x, 1), "%")) +
+  labs(
+    title = "Percent Variance Explained",
+    x = "Principal Component",
+    y = "Variance Explained"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 # Create Excel tables
 
